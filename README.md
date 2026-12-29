@@ -8,7 +8,7 @@
 
 </div>
 
-<div align="center"><a href="https://kulraj69.github.io/Kulraj69/"><img src="assets/contrib-3d.svg" alt="Kulraj69 GitHub contributions in 3D" width="100%" /></a>>/div>
+<div align="center"><a href="https://kulraj69.github.io/Kulraj69/"><img src="assets/contrib-3d.svg" alt="Kulraj69 GitHub contributions in 3D" width="100%" /></a></div>
 
 ---
 
