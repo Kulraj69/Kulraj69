@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kulraj Singh Sabharwal — GitHub contributions in 3D</title>
+<meta name="description" content="Drag, zoom and explore 4,112 GitHub contributions as a movable 3D city.">
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--txt:#e6edf3;--mut:#8b949e;--grn:#39d353;--blue:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#13251a,var(--bg));color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 28px}
+h1{font-size:clamp(24px,4vw,40px);margin:6px 0 2px;color:var(--blue);letter-spacing:.5px}
+.sub{color:var(--mut);margin:0 0 14px}.sub b{color:var(--grn)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+.chip b{color:var(--grn)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{background:#21262d;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;font-size:14px}
+button:hover{border-color:var(--grn)}button.on{background:#0e4429;border-color:var(--grn);color:#aff5b4}
+.stage{position:relative;background:rgba(22,27,34,.55);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+canvas{display:block;width:100%;height:min(68vh,640px);min-height:380px;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+#tip{position:absolute;pointer-events:none;background:#010409ee;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;display:none;white-space:nowrap;z-index:3}
+#tip b{color:var(--grn)}
+.hint{color:var(--mut);font-size:13px;margin-top:10px;line-height:1.6}
+kbd{background:#21262d;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px}
+.legend{display:flex;gap:5px;align-items:center;color:var(--mut);font-size:13px;margin-left:auto}
+.legend i{width:13px;height:13px;border-radius:3px;display:inline-block}
+a{color:var(--blue)}
+@media(max-width:640px){canvas{height:56vh;min-height:340px}.legend{margin-left:0}}
+</style></head><body><div class="wrap">
+<h1>Kulraj Singh Sabharwal</h1>
+<p class="sub">co-founder @ qualia bits · <b id="total"></b> contributions in the last year · <span id="range"></span> · <a href="https://github.com/Kulraj69">@Kulraj69</a></p>
+<div class="chips" id="chips"></div>
+<div class="bar" role="toolbar" aria-label="Graph controls">
+<button id="bPlay">▶ Play the year</button>
+<button id="bSpin">⟳ Auto-rotate</button>
+<button id="bScale" class="on">Log height</button>
+<button id="bFlat">Flatten</button>
+<button data-view="iso">Isometric</button>
+<button data-view="top">Top</button>
+<button data-view="side">Side</button>
+<button id="bReset">Reset view</button>
+<span class="legend">Less <i style="background:#161b22;border:1px solid #30363d"></i><i style="background:#0e4429"></i><i style="background:#006d32"></i><i style="background:#26a641"></i><i style="background:#39d353"></i> More</span>
+</div>
+<div class="stage"><canvas id="cv" tabindex="0" aria-label="Movable 3D GitHub contribution graph. Drag to rotate, scroll or pinch to zoom, hover a bar for its date."></canvas><div id="tip"></div></div>
+<p class="hint"><b>Move it:</b> drag = rotate · scroll / pinch = zoom · Shift-drag or right-drag = pan · double-click = reset · hover/tap a bar = date &amp; count · arrow keys rotate, <kbd>+</kbd>/<kbd>−</kbd> zoom. Gold cap = best day.</p>
+</div>
+<script>
+const C=[["2025-12-28",0,0],["2025-12-29",0,0],["2025-12-30",0,0],["2025-12-31",0,0],["2026-01-01",0,0],["2026-01-02",0,0],["2026-01-03",0,0],["2026-01-04",0,0],["2026-01-05",0,0],["2026-01-06",0,0],["2026-01-07",0,0],["2026-01-08",2,1],["2026-01-09",0,0],["2026-01-10",0,0],["2026-01-11",0,0],["2026-01-12",0,0],["2026-01-13",2,1],["2026-01-14",0,0],["2026-01-15",0,0],["2026-01-16",1,1],["2026-01-17",0,0],["2026-01-18",0,0],["2026-01-19",0,0],["2026-01-20",0,0],["2026-01-21",0,0],["2026-01-22",0,0],["2026-01-23",0,0],["2026-01-24",0,0],["2026-01-25",0,0],["2026-01-26",0,0],["2026-01-27",0,0],["2026-01-28",0,0],["2026-01-29",1,1],["2026-01-30",1,1],["2026-01-31",0,0],["2026-02-01",0,0],["2026-02-02",1,1],["2026-02-03",3,1],["2026-02-04",0,0],["2026-02-05",0,0],["2026-02-06",0,0],["2026-02-07",0,0],["2026-02-08",0,0],["2026-02-09",0,0],["2026-02-10",0,0],["2026-02-11",0,0],["2026-02-12",0,0],["2026-02-13",0,0],["2026-02-14",0,0],["2026-02-15",0,0],["2026-02-16",0,0],["2026-02-17",0,0],["2026-02-18",0,0],["2026-02-19",0,0],["2026-02-20",0,0],["2026-02-21",0,0],["2026-02-22",0,0],["2026-02-23",0,0],["2026-02-24",0,0],["2026-02-25",0,0],["2026-02-26",0,0],["2026-02-27",0,0],["2026-02-28",0,0],["2026-03-01",0,0],["2026-03-02",0,0],["2026-03-03",2,1],["2026-03-04",11,1],["2026-03-05",1,1],["2026-03-06",2,1],["2026-03-07",0,0],["2026-03-08",0,0],["2026-03-09",0,0],["2026-03-10",0,0],["2026-03-11",0,0],["2026-03-12",1,1],["2026-03-13",0,0],["2026-03-14",0,0],["2026-03-15",8,1],["2026-03-16",0,0],["2026-03-17",0,0],["2026-03-18",0,0],["2026-03-19",0,0],["2026-03-20",0,0],["2026-03-21",2,1],["2026-03-22",0,0],["2026-03-23",1,1],["2026-03-24",0,0],["2026-03-25",0,0],["2026-03-26",0,0],["2026-03-27",0,0],["2026-03-28",0,0],["2026-03-29",0,0],["2026-03-30",0,0],["2026-03-31",11,1],["2026-04-01",9,1],["2026-04-02",0,0],["2026-04-03",3,1],["2026-04-04",0,0],["2026-04-05",0,0],["2026-04-06",0,0],["2026-04-07",0,0],["2026-04-08",0,0],["2026-04-09",1,1],["2026-04-10",0,0],["2026-04-11",0,0],["2026-04-12",0,0],["2026-04-13",4,1],["2026-04-14",0,0],["2026-04-15",0,0],["2026-04-16",0,0],["2026-04-17",0,0],["2026-04-18",0,0],["2026-04-19",0,0],["2026-04-20",0,0],["2026-04-21",0,0],["2026-04-22",0,0],["2026-04-23",0,0],["2026-04-24",0,0],["2026-04-25",0,0],["2026-04-26",0,0],["2026-04-27",0,0],["2026-04-28",0,0],["2026-04-29",0,0],["2026-04-30",0,0],["2026-05-01",15,1],["2026-05-02",3,1],["2026-05-03",1,1],["2026-05-04",0,0],["2026-05-05",0,0],["2026-05-06",7,1],["2026-05-07",7,1],["2026-05-08",0,0],["2026-05-09",7,1],["2026-05-10",0,0],["2026-05-11",0,0],["2026-05-12",0,0],["2026-05-13",0,0],["2026-05-14",1,1],["2026-05-15",0,0],["2026-05-16",0,0],["2026-05-17",0,0],["2026-05-18",0,0],["2026-05-19",0,0],["2026-05-20",0,0],["2026-05-21",0,0],["2026-05-22",0,0],["2026-05-23",20,1],["2026-05-24",0,0],["2026-05-25",0,0],["2026-05-26",0,0],["2026-05-27",0,0],["2026-05-28",0,0],["2026-05-29",0,0],["2026-05-30",0,0],["2026-05-31",0,0],["2026-06-01",0,0],["2026-06-02",0,0],["2026-06-03",0,0],["2026-06-04",0,0],["2026-06-05",0,0],["2026-06-06",0,0],["2026-06-07",0,0],["2026-06-08",0,0],["2026-06-09",0,0],["2026-06-10",0,0],["2026-06-11",0,0],["2026-06-12",0,0],["2026-06-13",6,1],["2026-06-14",20,1],["2026-06-15",1,1],["2026-06-16",0,0],["2026-06-17",0,0],["2026-06-18",0,0],["2026-06-19",0,0],["2026-06-20",0,0],["2026-06-21",0,0],["2026-06-22",1,1],["2026-06-23",9,1],["2026-06-24",1,1],["2026-06-25",0,0],["2026-06-26",0,0],["2026-06-27",7,1],["2026-06-28",6,1],["2026-06-29",0,0],["2026-06-30",46,1],["2026-07-01",32,1],["2026-07-02",1,1],["2026-07-03",14,1],["2026-07-04",10,1],["2026-07-05",0,0],["2026-07-06",0,0],["2026-07-07",0,0],["2026-07-08",0,0],["2026-07-09",0,0],["2026-07-10",0,0],["2026-07-11",0,0],["2026-07-12",0,0],["2026-07-13",0,0],["2026-07-14",0,0],["2026-07-15",0,0],["2026-07-16",0,0],["2026-07-17",0,0],["2026-07-18",0,0],["2026-07-19",0,0],["2026-07-20",0,0],["2026-07-21",0,0],["2026-07-22",0,0],["2026-07-23",0,0],["2026-07-24",0,0],["2026-07-25",27,1],["2026-07-26",12,1],["2026-07-27",0,0],["2026-07-28",0,0],["2026-07-29",0,0],["2026-07-30",0,0],["2026-07-31",0,0],["2026-08-01",0,0],["2026-08-02",1,1],["2026-08-03",0,0],["2026-08-04",0,0],["2026-08-05",0,0],["2026-08-06",0,0],["2026-08-07",0,0],["2026-08-08",0,0],["2026-08-09",0,0],["2026-08-10",1,1],["2026-08-11",1,1],["2026-08-12",0,0],["2026-08-13",0,0],["2026-08-14",5,1],["2026-08-15",0,0],["2026-08-16",0,0],["2026-08-17",0,0],["2026-08-18",0,0],["2026-08-19",0,0],["2026-08-20",0,0],["2026-08-21",0,0],["2026-08-22",0,0],["2026-08-23",0,0],["2026-08-24",0,0],["2026-08-25",0,0],["2026-08-26",0,0],["2026-08-27",0,0],["2026-08-28",0,0],["2026-08-29",0,0],["2026-08-30",0,0],["2026-08-31",0,0],["2026-09-01",2,1],["2026-09-02",0,0],["2026-09-03",0,0],["2026-09-04",0,0],["2026-09-05",0,0],["2026-09-06",0,0],["2026-09-07",0,0],["2026-09-08",0,0],["2026-09-09",0,0],["2026-09-10",1,1],["2026-09-11",0,0],["2026-09-12",0,0],["2026-09-13",0,0],["2026-09-14",0,0],["2026-09-15",0,0],["2026-09-16",0,0],["2026-09-17",0,0],["2026-09-18",0,0],["2026-09-19",0,0],["2026-09-20",0,0],["2026-09-21",0,0],["2026-09-22",0,0],["2026-09-23",0,0],["2026-09-24",0,0],["2026-09-25",0,0],["2026-09-26",0,0],["2026-09-27",0,0],["2026-09-28",0,0],["2026-09-29",0,0],["2026-09-30",0,0],["2026-10-01",0,0],["2026-10-02",0,0],["2026-10-03",0,0],["2026-10-04",0,0],["2026-10-05",0,0],["2026-10-06",4,1],["2026-10-07",0,0],["2026-10-08",0,0],["2026-10-09",1,1],["2026-10-10",1,1],["2026-10-11",1,1],["2026-10-12",0,0],["2026-10-13",0,0],["2026-10-14",1,1],["2026-10-15",2,1],["2026-10-16",5,1],["2026-10-17",3,1],["2026-10-18",0,0],["2026-10-19",0,0],["2026-10-20",1,1],["2026-10-21",1,1],["2026-10-22",12,1],["2026-10-23",5,1],["2026-10-24",7,1],["2026-10-25",0,0],["2026-10-26",37,1],["2026-10-27",51,1],["2026-10-28",75,2],["2026-10-29",53,1],["2026-10-30",54,1],["2026-10-31",41,1],["2026-11-01",74,2],["2026-11-02",179,3],["2026-11-03",66,2],["2026-11-04",49,1],["2026-11-05",47,1],["2026-11-06",85,2],["2026-11-07",51,1],["2026-11-08",78,2],["2026-11-09",232,4],["2026-11-10",44,1],["2026-11-11",53,1],["2026-11-12",11,1],["2026-11-13",9,1],["2026-11-14",0,0],["2026-11-15",17,1],["2026-11-16",5,1],["2026-11-17",35,1],["2026-11-18",56,1],["2026-11-19",45,1],["2026-11-20",108,2],["2026-11-21",80,2],["2026-11-22",305,4],["2026-11-23",243,4],["2026-11-24",52,1],["2026-11-25",105,2],["2026-11-26",46,1],["2026-11-27",135,3],["2026-11-28",13,1],["2026-11-29",14,1],["2026-11-30",25,1],["2026-12-01",40,1],["2026-12-02",17,1],["2026-12-03",17,1],["2026-12-04",16,1],["2026-12-05",43,1],["2026-12-06",12,1],["2026-12-07",45,1],["2026-12-08",34,1],["2026-12-09",117,2],["2026-12-10",43,1],["2026-12-11",37,1],["2026-12-12",4,1],["2026-12-13",11,1],["2026-12-14",22,1],["2026-12-15",32,1],["2026-12-16",92,2],["2026-12-17",79,2],["2026-12-18",30,1],["2026-12-19",64,2],["2026-12-20",91,2],["2026-12-21",64,2],["2026-12-22",33,1],["2026-12-23",1,1],["2026-12-24",22,1],["2026-12-25",24,1],["2026-12-26",12,1],["2026-12-27",11,1],["2026-12-28",55,1],["2026-12-29",95,2]], GREENS=["#21262d","#0e4429","#006d32","#26a641","#39d353"];
+const total=C.reduce((s,c)=>s+c[1],0), best=C.reduce((a,c)=>c[1]>a[1]?c:a);
+let streak=0,run=0; for(const c of C){run=c[1]>0?run+1:0;streak=Math.max(streak,run)}
+let cur=0; for(let i=C.length-1;i>=0&&C[i][1]>0;i--)cur++;
+document.getElementById('total').textContent=total.toLocaleString();
+document.getElementById('range').textContent=C[0][0]+" – "+C[C.length-1][0];
+document.getElementById('chips').innerHTML=
+ [["Total",total.toLocaleString()],["Best day",best[1]+" · "+best[0]],["Longest streak",streak+"d"],["Current streak",cur+"d"],["Avg / day",(total/C.length).toFixed(2)]]
+ .map(x=>`<span class="chip">${x[0]} <b>${x[1]}</b></span>`).join("");
+// grid: x = week, z = weekday (Sun..Sat)
+const off=(new Date(C[0][0]+"T00:00:00Z").getUTCDay());
+const cells=C.map((c,i)=>{const k=i+off;return{date:c[0],count:c[1],level:c[2],x:Math.floor(k/7),z:k%7}});
+const WEEKS=Math.max(...cells.map(c=>c.x))+1;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),tip=document.getElementById('tip');
+let az=-0.62,el=0.92,zoom=1,panX=0,panY=0,logH=true,flat=0,flatT=0,spin=false,playT=1,playing=false;
+let hover=null,pinned=null,polys=[],dpr=1,vw=0,vh=0;
+const DEF={az:-0.62,el:0.92,zoom:1,panX:0,panY:0};
+function resize(){dpr=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();vw=r.width;vh=r.height;cv.width=vw*dpr;cv.height=vh*dpr;draw()}
+addEventListener('resize',resize);
+function height(c){const h=logH?Math.log1p(c.count)*2.6:Math.sqrt(c.count)*1.15;return (0.12+h)*(1-flat)+0.12*flat}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);return`rgb(${Math.min(255,(n>>16)*f)|0},${Math.min(255,((n>>8)&255)*f)|0},${Math.min(255,(n&255)*f)|0})`}
+function proj(x,y,z){
+  // centre, rotate around Y (az) then X (el), mild perspective
+  x-=WEEKS/2; z-=3;
+  const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+  let X=x*ca-z*sa, Z=x*sa+z*ca, Y=y;
+  let Y2=Y*ce-Z*se, Z2=Y*se+Z*ce;
+  const s=Math.min(vw/64,vh/47)*zoom, p=1/(1+Z2*0.004);
+  return [vw/2+panX+X*s*p, vh*0.70+panY-Y2*s*p, Z2];
+}
+const FACES=[ // corner offsets + shade, outward normal checked by winding area sign
+ {n:[0,1,0],f:1.18,c:[[0,1,0],[1,1,0],[1,1,1],[0,1,1]]},
+ {n:[0,0,1],f:.72,c:[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]},
+ {n:[0,0,-1],f:.5,c:[[1,0,0],[0,0,0],[0,1,0],[1,1,0]]},
+ {n:[1,0,0],f:.88,c:[[1,0,1],[1,0,0],[1,1,0],[1,1,1]]},
+ {n:[-1,0,0],f:.6,c:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]]}];
+function draw(){
+  if(!vw)return; ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
+  // ground slab
+  const g=[[0,0,0],[WEEKS,0,0],[WEEKS,0,7],[0,0,7]].map(p=>proj(...p));
+  ctx.beginPath();g.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+  ctx.fillStyle="#11161d";ctx.fill();ctx.strokeStyle="#30363d";ctx.stroke();
+  const upto=Math.floor(cells.length*playT), items=[];
+  for(let i=0;i<upto;i++){const c=cells[i],h=height(c),s=0.86,o=(1-s)/2;
+    for(const f of FACES){
+      const pts=f.c.map(k=>proj(c.x+o+k[0]*s,k[1]*h,c.z+o+k[2]*s));
+      // backface cull via signed area
+      let a=0;for(let j=0;j<4;j++){const p=pts[j],q=pts[(j+1)%4];a+=(q[0]-p[0])*(q[1]+p[1])}
+      if(a>0)continue;
+      items.push({pts,depth:pts.reduce((t,p)=>t+p[2],0)/4,cell:c,face:f});
+    }}
+  items.sort((a,b)=>b.depth-a.depth); polys=[];
+  for(const it of items){
+    ctx.beginPath();it.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+    const isBest=it.cell.date===best[0]&&it.face.n[1]===1;
+    ctx.fillStyle=isBest?"#e3b341":shade(GREENS[it.cell.level],it.face.f);ctx.fill();
+    if(it.cell===hover||it.cell===pinned){ctx.strokeStyle="#fff";ctx.lineWidth=1.4;ctx.stroke()}
+    polys.push(it);
+  }
+  // month labels along the front edge
+  ctx.fillStyle="#8b949e";ctx.font="12px system-ui";ctx.textAlign="center";
+  let lastM="";
+  for(const c of cells){const m=c.date.slice(0,7);if(m!==lastM&&c.z===0){lastM=m;
+    const p=proj(c.x,-0.4,7.6);ctx.fillText(new Date(c.date+"T00:00:00Z").toLocaleString('en',{month:'short',timeZone:'UTC'}),p[0],p[1])}}
+  if(playing&&playT<1){playT=Math.min(1,playT+0.006);requestAnimationFrame(draw)}
+  else if(playing){playing=false;document.getElementById('bPlay').textContent="↻ Replay the year"}
+  if(Math.abs(flat-flatT)>0.01){flat+=(flatT-flat)*0.18;requestAnimationFrame(draw)}
+}
+// pointer: drag rotate / pan, pinch zoom, hover pick
+const ptrs=new Map();let lastPinch=0,moved=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0});
+cv.addEventListener('pointermove',e=>{
+  const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  if(ptrs.has(e.pointerId)){
+    const p=ptrs.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===2){const a=[...ptrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+      if(lastPinch)zoom=Math.max(.35,Math.min(4,zoom*d/lastPinch));lastPinch=d;}
+    else if(e.shiftKey||e.buttons===2){panX+=dx;panY+=dy}
+    else{az+=dx*0.008;el=Math.max(0.12,Math.min(1.45,el+dy*0.006))}
+    tip.style.display='none';draw();return;
+  }
+  hover=pick(mx,my);
+  if(hover){tip.innerHTML=`<b>${hover.count}</b> contributions · ${hover.date}`;tip.style.display='block';
+    tip.style.left=Math.min(vw-190,mx+14)+'px';tip.style.top=(my+14)+'px';cv.style.cursor='pointer'}
+  else{tip.style.display='none';cv.style.cursor='grab'}
+  draw();
+});
+function endPtr(e){ptrs.delete(e.pointerId);lastPinch=0;
+  if(moved<5&&e.type==='pointerup'){const r=cv.getBoundingClientRect();pinned=pick(e.clientX-r.left,e.clientY-r.top);draw()}}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.35,Math.min(4,zoom*(e.deltaY<0?1.1:0.9)));draw()},{passive:false});
+cv.addEventListener('dblclick',reset);
+function pick(mx,my){for(let i=polys.length-1;i>=0;i--){const p=polys[i].pts;let inside=false;
+  for(let j=0,k=3;j<4;k=j++){const xi=p[j][0],yi=p[j][1],xj=p[k][0],yj=p[k][1];
+    if((yi>my)!==(yj>my)&&mx<(xj-xi)*(my-yi)/(yj-yi)+xi)inside=!inside}
+  if(inside)return polys[i].cell}return null}
+function reset(){Object.assign(window,{});az=DEF.az;el=DEF.el;zoom=DEF.zoom;panX=panY=0;draw()}
+function animateTo(tAz,tEl){const sAz=az,sEl=el,t0=performance.now();
+  (function step(t){const k=Math.min(1,(t-t0)/550),e=1-Math.pow(1-k,3);az=sAz+(tAz-sAz)*e;el=sEl+(tEl-sEl)*e;draw();if(k<1)requestAnimationFrame(step)})(t0)}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.view==='iso')animateTo(-0.62,0.92);
+  if(b.dataset.view==='top')animateTo(-0.62,1.42);
+  if(b.dataset.view==='side')animateTo(0,0.35);});
+const bSpin=document.getElementById('bSpin');
+bSpin.onclick=()=>{spin=!spin;bSpin.classList.toggle('on',spin);
+  if(spin)(function loop(){if(!spin)return;az+=0.004;draw();requestAnimationFrame(loop)})()};
+const bScale=document.getElementById('bScale');
+bScale.onclick=()=>{logH=!logH;bScale.textContent=logH?'Log height':'Sqrt height';bScale.classList.toggle('on',logH);draw()};
+const bFlat=document.getElementById('bFlat');
+bFlat.onclick=()=>{flatT=flatT?0:1;bFlat.textContent=flatT?'3D':'Flatten';bFlat.classList.toggle('on',!!flatT);draw()};
+document.getElementById('bReset').onclick=reset;
+document.getElementById('bPlay').onclick=e=>{playT=0;playing=true;e.target.textContent='▶ Playing…';draw()};
+cv.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft')az-=0.08;else if(e.key==='ArrowRight')az+=0.08;
+  else if(e.key==='ArrowUp')el=Math.min(1.45,el+0.06);else if(e.key==='ArrowDown')el=Math.max(0.12,el-0.06);
+  else if(e.key==='+'||e.key==='=')zoom=Math.min(4,zoom*1.12);else if(e.key==='-')zoom=Math.max(.35,zoom*0.9);
+  else return;e.preventDefault();draw()});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)spin=false;
+resize();
+</script></body></html>
