@@ -8,6 +8,8 @@
 
 </div>
 
+<div align="center"><img src="assets/contrib-3d.svg" alt="Kulraj69 GitHub contributions in 3D" width="100%" /></div>
+
 ---
 
 ## About
